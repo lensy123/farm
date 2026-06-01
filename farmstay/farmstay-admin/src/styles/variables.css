@@ -1,0 +1,39 @@
+/* ==========================================
+   柴火鸡农家乐管理后台 · 设计规范
+   主色系：火焰橙 #FF6B00
+   ========================================== */
+:root {
+  /* 主色系 */
+  --primary: #FF6B00;
+  --primary-light: #FFF3E8;
+  --primary-hover: #E55F00;
+
+  /* 中性色 */
+  --bg-page: #F5F6FA;
+  --bg-card: #FFFFFF;
+  --border: #EBEEF5;
+  --text-primary: #1A1A1A;
+  --text-secondary: #606266;
+  --text-placeholder: #C0C4CC;
+
+  /* 状态色 */
+  --success: #52C41A;
+  --warning: #FAAD14;
+  --danger: #FF4D4F;
+  --info: #909399;
+
+  /* 阴影 */
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.06);
+  --shadow-hover: 0 4px 20px rgba(0, 0, 0, 0.12);
+
+  /* 圆角 */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  /* 侧边栏 */
+  --sidebar-bg: #1E1E2D;
+  --sidebar-text: #9899AC;
+  --sidebar-active: #FF6B00;
+  --sidebar-hover: rgba(255, 107, 0, 0.08);
+}

@@ -1,0 +1,1 @@
+"use strict";(wx["webpackJsonp"]=wx["webpackJsonp"]||[]).push([[825],{5298:function(n,e,r){var t=r(7518),c=r(9736),o=r(2676),u=function(){return(0,o.jsx)(c.G7,{children:"\u6211\u7684"})},i={};Page((0,t.createPageConfig)(u,"pages/my/index",{root:{cn:[]}},i||{}))}},function(n){var e=function(e){return n(n.s=e)};n.O(0,[107,216],function(){return e(5298)});n.O()}]);

@@ -1,0 +1,73 @@
+// ==========================================
+// 柴火鸡农家乐管理后台 · Element Plus SCSS 主题覆盖
+// 主色：火焰橙 #FF6B00
+// ==========================================
+
+// ⚠️ Element Plus SCSS 变量必须在 @use 之前定义
+$--el-color-primary: #FF6B00;
+$--el-color-primary-light-3: #FF8833;
+$--el-color-primary-light-5: #FFA566;
+$--el-color-primary-light-7: #FFC499;
+$--el-color-primary-light-8: #FFD4B3;
+$--el-color-primary-light-9: #FFE4CC;
+
+// 其他 Element Plus 变量覆盖
+$--el-color-success: #52C41A;
+$--el-color-warning: #FAAD14;
+$--el-color-danger: #FF4D4F;
+$--el-color-info: #909399;
+
+$--el-border-radius-base: 6px;
+$--el-border-radius-small: 4px;
+$--el-border-radius-round: 20px;
+
+$--el-font-size-base: 14px;
+
+// 引入 Element Plus 全部 SCSS
+@use "element-plus/theme-chalk/src/index.scss" as *;
+
+// ==========================================
+// 侧边栏变量（非 Element Plus，业务自定义）
+// ==========================================
+$--sidebar-bg: #1E1E2D;
+$--sidebar-text: #9899AC;
+$--sidebar-active: #FF6B00;
+
+// ==========================================
+// 全局重置
+// ==========================================
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #app {
+  height: 100%;
+  font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #F5F6FA;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+// ==========================================
+// 滚动条美化
+// ==========================================
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c0c0c0;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
