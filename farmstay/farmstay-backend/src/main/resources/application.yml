@@ -31,7 +31,7 @@ knife4j:
 
 # 业务配置（默认值，dev/prod 可覆盖）
 jwt:
-  secret: change-me-in-production-please
+  secret: vs1AOFEtTARPZ6OGOFFOlZzoxb3vx1E5dxLJWHoyFiHF0P8chYRXWqcXPfpar_q7JnvGf3k6G4UfG5Gl7H_n2Q
   expiration-days: 7
 
 wechat:

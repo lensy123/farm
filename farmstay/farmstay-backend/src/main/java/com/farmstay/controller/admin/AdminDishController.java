@@ -23,10 +23,10 @@ public class AdminDishController {
 
     private final DishService dishService;
 
-    @Operation(summary = "获取分类下菜品列表")
+    @Operation(summary = "获取菜品列表（可选按分类筛选）")
     @GetMapping
     public Result<List<DishVO>> list(
-            @Parameter(description = "分类ID", required = true) @RequestParam Long categoryId,
+            @Parameter(description = "分类ID，不传则查询全部") @RequestParam(required = false) Long categoryId,
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") int page,
             @Parameter(description = "每页条数", example = "20") @RequestParam(defaultValue = "20") int pageSize) {
         return Result.ok(dishService.listByCategory(categoryId, page, pageSize));

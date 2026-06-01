@@ -39,9 +39,12 @@ public class DishServiceImpl implements DishService {
     @Override
     public List<DishVO> listByCategory(Long categoryId, int page, int pageSize) {
         LambdaQueryWrapper<Dish> wrapper = new LambdaQueryWrapper<Dish>()
-                .eq(Dish::getCategoryId, categoryId)
                 .orderByAsc(Dish::getSort)
                 .orderByDesc(Dish::getCreatedAt);
+
+        if (categoryId != null) {
+            wrapper.eq(Dish::getCategoryId, categoryId);
+        }
 
         Page<Dish> result = dishMapper.selectPage(new Page<>(page, pageSize), wrapper);
         return result.getRecords().stream()
