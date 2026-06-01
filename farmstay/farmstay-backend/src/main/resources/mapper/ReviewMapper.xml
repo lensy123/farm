@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.farmstay.mapper.ReviewMapper">
+
+    <!-- 公共字段映射 —— images 别名为 images_json 以匹配 ReviewVO.imagesJson（String），
+         Service 层再手动转换为 List<String> -->
+    <sql id="reviewColumns">
+        r.id, r.user_id, r.order_id, r.dish_id, r.rating, r.content,
+        r.images AS images_json,
+        r.status, r.created_at
+    </sql>
+
+    <sql id="joinColumns">
+        d.name AS dish_name,
+        d.image AS dish_image,
+        u.nickname,
+        u.avatar
+    </sql>
+
+    <!--
+        ============================================================
+        用户端：我的评价列表
+           分页查询当前用户的评价，关联菜品和用户信息
+        ============================================================
+    -->
+    <select id="selectUserReviews" resultType="com.farmstay.vo.ReviewVO">
+        SELECT <include refid="reviewColumns"/>,
+               <include refid="joinColumns"/>
+        FROM t_review r
+        JOIN t_dish d ON d.id = r.dish_id
+        JOIN t_user u ON u.id = r.user_id
+        WHERE r.status = 1
+          AND r.user_id = #{userId}
+        ORDER BY r.created_at DESC
+    </select>
+
+    <!--
+        ============================================================
+        用户端：某菜品的评价列表
+        ============================================================
+    -->
+    <select id="selectDishReviews" resultType="com.farmstay.vo.ReviewVO">
+        SELECT <include refid="reviewColumns"/>,
+               <include refid="joinColumns"/>
+        FROM t_review r
+        JOIN t_dish d ON d.id = r.dish_id
+        JOIN t_user u ON u.id = r.user_id
+        WHERE r.status = 1
+          AND r.dish_id = #{dishId}
+        ORDER BY r.created_at DESC
+    </select>
+
+    <!--
+        ============================================================
+        管理端：分页查询评价列表
+           支持按 dish_id、status 筛选
+        ============================================================
+    -->
+    <select id="selectAdminReviews" resultType="com.farmstay.vo.ReviewVO">
+        SELECT <include refid="reviewColumns"/>,
+               <include refid="joinColumns"/>
+        FROM t_review r
+        JOIN t_dish d ON d.id = r.dish_id
+        JOIN t_user u ON u.id = r.user_id
+        WHERE 1 = 1
+        <if test="dishId != null">
+            AND r.dish_id = #{dishId}
+        </if>
+        <if test="status != null">
+            AND r.status = #{status}
+        </if>
+        ORDER BY r.created_at DESC
+    </select>
+
+    <!--
+        ============================================================
+        管理端：菜品评分统计
+           按 dish_id 分组，统计平均分、评价数、1~5 星分布
+        ============================================================
+    -->
+    <select id="selectDishRatings" resultType="java.util.HashMap">
+        SELECT r.dish_id                AS dishId,
+               d.name                   AS dishName,
+               ROUND(AVG(r.rating), 1)  AS avgRating,
+               COUNT(*)                 AS reviewCount,
+               SUM(CASE WHEN r.rating = 5 THEN 1 ELSE 0 END) AS rating5,
+               SUM(CASE WHEN r.rating = 4 THEN 1 ELSE 0 END) AS rating4,
+               SUM(CASE WHEN r.rating = 3 THEN 1 ELSE 0 END) AS rating3,
+               SUM(CASE WHEN r.rating = 2 THEN 1 ELSE 0 END) AS rating2,
+               SUM(CASE WHEN r.rating = 1 THEN 1 ELSE 0 END) AS rating1
+        FROM t_review r
+        JOIN t_dish d ON d.id = r.dish_id
+        WHERE r.status = 1
+        GROUP BY r.dish_id, d.name
+        ORDER BY avgRating DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.farmstay.mapper.StatMapper">
+
+    <!--
+        ============================================================
+        1. 经营概览
+           只统计已完成或已结账的订单（COMPLETED / SETTLED）。
+           一次查询返回今日/本周/本月三个维度的营业额和订单数。
+        ============================================================
+    -->
+    <select id="selectOverview" resultType="java.util.HashMap">
+        SELECT
+            IFNULL(SUM(CASE WHEN DATE(created_at) = CURDATE()
+                            THEN total_amount ELSE 0 END), 0) AS todayRevenue,
+            COUNT(CASE WHEN DATE(created_at) = CURDATE()
+                       THEN 1 ELSE NULL END)                  AS todayOrderCount,
+            IFNULL(SUM(CASE WHEN YEARWEEK(created_at) = YEARWEEK(NOW())
+                            THEN total_amount ELSE 0 END), 0) AS weekRevenue,
+            COUNT(CASE WHEN YEARWEEK(created_at) = YEARWEEK(NOW())
+                       THEN 1 ELSE NULL END)                  AS weekOrderCount,
+            IFNULL(SUM(CASE WHEN DATE_FORMAT(created_at,'%Y%m') = DATE_FORMAT(NOW(),'%Y%m')
+                            THEN total_amount ELSE 0 END), 0) AS monthRevenue,
+            COUNT(CASE WHEN DATE_FORMAT(created_at,'%Y%m') = DATE_FORMAT(NOW(),'%Y%m')
+                       THEN 1 ELSE NULL END)                  AS monthOrderCount
+        FROM t_order
+        WHERE status IN ('COMPLETED', 'SETTLED')
+    </select>
+
+    <!--
+        ============================================================
+        2. 营业额趋势
+           返回有订单的日期及营业额明细（稀疏数据），Java 层补全日期缺口。
+           type=week:  最近7天，按天 GROUP BY
+           type=month: 最近30天，按天 GROUP BY
+           type=year:  最近12个月，按月 GROUP BY
+        ============================================================
+    -->
+    <select id="selectTrend" resultType="java.util.HashMap">
+        <choose>
+            <when test="type == 'year'">
+                SELECT DATE_FORMAT(created_at, #{format}) AS `date`,
+                       SUM(total_amount)                  AS amount
+                FROM t_order
+                WHERE status IN ('COMPLETED', 'SETTLED')
+                  AND created_at >= DATE_SUB(DATE_FORMAT(NOW(), '%Y-%m-01'),
+                                             INTERVAL (#{limit} - 1) MONTH)
+                GROUP BY DATE_FORMAT(created_at, #{format})
+                ORDER BY `date` ASC
+            </when>
+            <otherwise>
+                SELECT DATE(created_at)               AS `date`,
+                       SUM(total_amount)              AS amount
+                FROM t_order
+                WHERE status IN ('COMPLETED', 'SETTLED')
+                  AND created_at >= DATE_SUB(CURDATE(), INTERVAL (#{limit} - 1) DAY)
+                GROUP BY DATE(created_at)
+                ORDER BY `date` ASC
+            </otherwise>
+        </choose>
+    </select>
+
+    <!--
+        ============================================================
+        3. 热门菜品 TOP10
+           统计指定天数内已完成/已结账订单中的菜品销量排行。
+        ============================================================
+    -->
+    <select id="selectHotDishes" resultType="com.farmstay.vo.HotDishVO">
+        SELECT oi.dish_id      AS dishId,
+               oi.dish_name    AS dishName,
+               oi.dish_image   AS dishImage,
+               SUM(oi.quantity)  AS totalQuantity,
+               SUM(oi.subtotal)  AS totalAmount
+        FROM t_order_item oi
+        JOIN t_order o ON o.id = oi.order_id
+        WHERE o.status IN ('COMPLETED', 'SETTLED')
+          AND o.created_at >= DATE_SUB(NOW(), INTERVAL #{days} DAY)
+        GROUP BY oi.dish_id, oi.dish_name, oi.dish_image
+        ORDER BY totalQuantity DESC
+        LIMIT 10
+    </select>
+
+    <!--
+        ============================================================
+        5. 导出营业数据
+           按日期分组统计：订单数、营业额、预订数、到店数
+        ============================================================
+    -->
+    <select id="selectExportStat" resultType="java.util.HashMap">
+        SELECT DATE(created_at)                                          AS date,
+               COUNT(*)                                                  AS orderCount,
+               IFNULL(SUM(CASE WHEN status IN ('COMPLETED','SETTLED')
+                               THEN total_amount ELSE 0 END), 0)        AS revenue,
+               COUNT(CASE WHEN order_type = 'reservation'
+                          THEN 1 ELSE NULL END)                         AS reservationCount,
+               COUNT(CASE WHEN order_type = 'dine_in'
+                          THEN 1 ELSE NULL END)                         AS dineInCount
+        FROM t_order
+        WHERE created_at >= #{startDate}
+          AND created_at &lt;  DATE_ADD(#{endDate}, INTERVAL 1 DAY)
+        GROUP BY DATE(created_at)
+        ORDER BY date ASC
+    </select>
+
+    <!--
+        ============================================================
+        4. 订单状态分布
+           统计所有订单在各状态下的数量。
+        ============================================================
+    -->
+    <select id="selectOrderStatusDistribution"
+            resultType="com.farmstay.vo.OrderStatusStatVO">
+        SELECT status,
+               COUNT(*) AS count
+        FROM t_order
+        GROUP BY status
+        ORDER BY FIELD(status,
+            'WAIT_DEPOSIT','RESERVED','ARRIVED',
+            'PENDING','ACCEPTED','READY',
+            'COMPLETED','SETTLED','CANCELLED')
+    </select>
+
+</mapper>
